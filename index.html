@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>党员数字证件 · 电影道具</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0B0D;
+    --vermilion:#7A0C13;
+    --vermilion-bright:#B21522;
+    --gold:#D4AF37;
+    --gold-soft:#E9CD7A;
+    --holo:#5EEAD4;
+    --holo-2:#8B7CF6;
+    --card:#F3EEE4;
+    --card-dim:#E4DCC9;
+    --muted:#9C9384;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: radial-gradient(circle at 50% 0%, #1a1a1e 0%, #050506 60%, #000 100%);
+    font-family:'Noto Sans SC', sans-serif;
+    color:var(--card);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px 40px;
+  }
+  .phone{
+    width:380px;
+    max-width:100%;
+    background:#000;
+    border-radius:34px;
+    padding:14px;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .screen{
+    background:linear-gradient(180deg,#0e0e11 0%, #070708 100%);
+    border-radius:24px;
+    overflow:hidden;
+    min-height:640px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 18px 10px;
+  }
+  .topbar .brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700;
+    letter-spacing:.12em;
+    font-size:12px;
+    color:var(--gold-soft);
+    text-transform:uppercase;
+  }
+  .star{
+    width:14px;height:14px;
+    color:var(--gold);
+    filter:drop-shadow(0 0 4px rgba(212,175,55,.7));
+  }
+  .topbar .status{
+    font-family:'Rajdhani',sans-serif;
+    font-size:11px;
+    color:var(--holo);
+    letter-spacing:.08em;
+  }
+
+  /* ---------- tab content area ---------- */
+  .content{ flex:1; padding:6px 18px 10px; overflow-y:auto; }
+  .view{ display:none; }
+  .view.active{ display:block; animation:fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- section labels ---------- */
+  .section-title{
+    font-family:'Rajdhani',sans-serif;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin:18px 0 8px;
+  }
+
+  /* ---------- ID CARD ---------- */
+  .id-card{
+    position:relative;
+    background:
+      linear-gradient(135deg, var(--vermilion) 0%, #5c0a10 55%, #3c0709 100%);
+    border-radius:18px;
+    padding:18px 16px 16px;
+    overflow:hidden;
+    box-shadow: 0 20px 40px -12px rgba(122,12,19,.6), inset 0 0 0 1px rgba(212,175,55,.35);
+  }
+  .id-card::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(212,175,55,.05) 0px, rgba(212,175,55,.05) 2px, transparent 2px, transparent 26px);
+    pointer-events:none;
+  }
+  /* holographic foil sweep - the signature element */
+  .holo-sweep{
+    position:absolute;
+    top:-50%; left:-30%;
+    width:60%; height:220%;
+    background:linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(94,234,212,.10) 35%,
+      rgba(139,124,246,.28) 45%,
+      rgba(94,234,212,.35) 50%,
+      rgba(212,175,55,.22) 56%,
+      transparent 70%
+    );
+    transform:rotate(8deg);
+    animation:sweep 4.5s ease-in-out infinite;
+    pointer-events:none;
+    mix-blend-mode:screen;
+  }
+  @keyframes sweep{
+    0%,100%{ left:-40%; }
+    50%{ left:80%; }
+  }
+  .card-head{
+    display:flex; align-items:center; gap:8px;
+    position:relative; z-index:2;
+  }
+  .card-head .emblem{
+    width:26px; height:26px; flex:none;
+    filter:drop-shadow(0 0 5px rgba(212,175,55,.8));
+    animation:spin 12s linear infinite;
+    transform-style:preserve-3d;
+  }
+  @keyframes spin{ from{transform:rotateY(0deg);} to{transform:rotateY(360deg);} }
+  .card-head h1{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:var(--gold-soft);
+  }
+  .card-head p{
+    font-family:'Rajdhani',sans-serif;
+    font-size:9.5px;
+    letter-spacing:.16em;
+    color:rgba(233,205,122,.65);
+    text-transform:uppercase;
+    margin-top:1px;
+  }
+
+  .card-body{
+    position:relative; z-index:2;
+    display:flex; gap:14px;
+    margin-top:16px;
+  }
+  .photo-wrap{
+    position:relative;
+    width:88px; height:110px;
+    flex:none;
+    border-radius:6px;
+    overflow:hidden;
+    background:#1a1a1c;
+    box-shadow:0 0 0 2px rgba(212,175,55,.55), 0 6px 16px rgba(0,0,0,.4);
+  }
+  .photo-wrap img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .photo-wrap .holo-tag{
+    position:absolute; bottom:0; left:0; right:0;
+    height:22px;
+    background:linear-gradient(100deg, rgba(94,234,212,.55), rgba(139,124,246,.55), rgba(212,175,55,.55));
+    background-size:200% 100%;
+    animation:holoshift 3s linear infinite;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rajdhani',sans-serif;
+    font-size:8px; letter-spacing:.14em;
+    color:#050506; font-weight:700;
+    text-transform:uppercase;
+  }
+  @keyframes holoshift{ from{background-position:0% 0;} to{background-position:200% 0;} }
+
+  .fields{ flex:1; display:flex; flex-direction:column; gap:6px; padding-top:2px; }
+  .field{ display:flex; justify-content:space-between; gap:8px; }
+  .field .k{
+    font-size:10.5px; color:rgba(243,238,228,.55); white-space:nowrap;
+  }
+  .field .v{
+    font-size:12px; font-weight:500; color:var(--card); text-align:right;
+  }
+  .field .v.mono{ font-family:'Rajdhani',sans-serif; letter-spacing:.03em; font-weight:600; }
+
+  .card-foot{
+    position:relative; z-index:2;
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px dashed rgba(212,175,55,.3);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .id-no{
+    font-family:'Rajdhani',sans-serif;
+    font-size:13px; font-weight:700; letter-spacing:.08em;
+    color:var(--gold-soft);
+  }
+  .id-no span{
+    display:block; font-size:8px; color:rgba(233,205,122,.55);
+    letter-spacing:.14em; font-weight:500; margin-bottom:2px;
+  }
+  .qr{
+    width:38px; height:38px;
+    border-radius:5px;
+    background:
+      linear-gradient(#fff 0 0) 0 0/8px 8px,
+      linear-gradient(#fff 0 0) 0 0/8px 8px;
+    background-color:#0d0d0e;
+    position:relative;
+    box-shadow:0 0 0 1px rgba(212,175,55,.4);
+    overflow:hidden;
+  }
+  .qr::before{
+    content:"";
+    position:absolute; inset:3px;
+    background-image:
+      linear-gradient(90deg, transparent 50%, #fff 50%),
+      linear-gradient(0deg, transparent 30%, #fff 30%, #fff 40%, transparent 40%),
+      linear-gradient(0deg, transparent 60%, #fff 60%, #fff 70%, transparent 70%);
+    background-size: 6px 6px, 100% 100%, 100% 100%;
+    opacity:.9;
+  }
+
+  .motto{
+    text-align:center;
+    margin-top:14px;
+    font-size:10px;
+    letter-spacing:.3em;
+    color:rgba(212,175,55,.55);
+  }
+
+  /* ---------- generic list rows (used in other tabs) ---------- */
+  .row{
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:8px;
+  }
+  .row .rk{ font-size:13px; color:var(--card); }
+  .row .rd{ font-size:10.5px; color:var(--muted); margin-top:2px; }
+  .row .rv{ font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:600; color:var(--holo); }
+  .pill{
+    font-family:'Rajdhani',sans-serif;
+    font-size:9px; font-weight:700; letter-spacing:.08em;
+    padding:3px 8px; border-radius:20px;
+    background:rgba(94,234,212,.12); color:var(--holo);
+    text-transform:uppercase;
+  }
+  .pill.gold{ background:rgba(212,175,55,.14); color:var(--gold-soft); }
+
+  .progress-outer{
+    height:6px; border-radius:6px; background:rgba(255,255,255,.08);
+    overflow:hidden; margin-top:8px;
+  }
+  .progress-inner{
+    height:100%; border-radius:6px;
+    background:linear-gradient(90deg, var(--holo), var(--holo-2));
+  }
+
+  /* ---------- bottom nav ---------- */
+  .navbar{
+    display:flex;
+    border-top:1px solid rgba(255,255,255,.08);
+    background:rgba(10,10,12,.9);
+    padding:8px 6px 12px;
+  }
+  .navbtn{
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:none; border:none; color:var(--muted);
+    font-family:'Noto Sans SC', sans-serif;
+    font-size:10.5px;
+    cursor:pointer;
+    padding:6px 2px;
+    border-radius:10px;
+    transition:color .2s;
+  }
+  .navbtn svg{ width:19px; height:19px; }
+  .navbtn.active{ color:var(--gold-soft); }
+  .navbtn.active svg{ filter:drop-shadow(0 0 4px rgba(212,175,55,.6)); }
+
+  .tiny-note{
+    text-align:center;
+    font-size:8.5px;
+    color:rgba(255,255,255,.18);
+    letter-spacing:.05em;
+    margin-top:16px;
+    padding-bottom:2px;
+  }
+
+  /* ---------- clickable rows ---------- */
+  .row.clickable{ cursor:pointer; transition:background .15s, transform .1s; border:none; width:100%; text-align:left; font-family:'Noto Sans SC', sans-serif; color:inherit; }
+  .row.clickable:hover{ background:rgba(255,255,255,.06); }
+  .row.clickable:active{ transform:scale(.985); }
+
+  /* ---------- lang toggle on card ---------- */
+  .lang-toggle{
+    position:relative; z-index:3;
+    margin-left:auto;
+    display:flex; align-items:center; gap:4px;
+    background:rgba(0,0,0,.28);
+    border:1px solid rgba(212,175,55,.4);
+    border-radius:20px;
+    padding:4px 4px;
+    cursor:pointer;
+  }
+  .lang-toggle span{
+    font-family:'Rajdhani',sans-serif;
+    font-size:9.5px; font-weight:700; letter-spacing:.06em;
+    padding:3px 8px; border-radius:16px;
+    color:rgba(233,205,122,.55);
+    transition:all .2s;
+  }
+  .lang-toggle span.on{
+    background:linear-gradient(90deg, var(--holo), var(--holo-2));
+    color:#0a0a0b;
+  }
+
+  /* ---------- photo edit affordance ---------- */
+  .photo-wrap{ cursor:pointer; }
+  .photo-edit-tip{
+    position:absolute; top:3px; right:3px;
+    width:16px; height:16px; border-radius:50%;
+    background:rgba(0,0,0,.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:3;
+  }
+  .photo-edit-tip svg{ width:9px; height:9px; color:var(--gold-soft); }
+
+  /* ---------- toggle switch ---------- */
+  .switch{
+    position:relative; width:38px; height:22px; flex:none;
+    background:rgba(255,255,255,.12);
+    border-radius:20px; cursor:pointer;
+    transition:background .2s; border:none;
+  }
+  .switch::after{
+    content:""; position:absolute; top:2px; left:2px;
+    width:18px; height:18px; border-radius:50%;
+    background:var(--muted);
+    transition:transform .2s, background .2s;
+  }
+  .switch.on{ background:rgba(94,234,212,.22); }
+  .switch.on::after{ transform:translateX(16px); background:var(--holo); }
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:absolute; inset:0; z-index:50;
+    background:rgba(0,0,0,.6);
+    display:none;
+    align-items:flex-end;
+    border-radius:24px;
+  }
+  .modal-overlay.open{ display:flex; animation:fadeIn .2s ease; }
+  .modal-sheet{
+    width:100%;
+    background:#141416;
+    border-radius:20px 20px 0 0;
+    border-top:1px solid rgba(212,175,55,.3);
+    padding:18px 18px 20px;
+    max-height:80%;
+    overflow-y:auto;
+  }
+  .modal-sheet h3{
+    font-size:14px; color:var(--gold-soft); margin-bottom:4px;
+  }
+  .modal-sheet .sub{
+    font-size:10.5px; color:var(--muted); margin-bottom:14px;
+  }
+  .modal-sheet label{
+    display:block; font-size:10px; color:var(--muted); margin:10px 0 4px;
+    letter-spacing:.05em;
+  }
+  .modal-sheet input, .modal-sheet select{
+    width:100%; background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:10px; padding:9px 10px;
+    color:var(--card); font-family:'Noto Sans SC', sans-serif; font-size:12.5px;
+    outline:none;
+  }
+  .modal-sheet input:focus, .modal-sheet select:focus{ border-color:var(--holo); }
+  .modal-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .modal-row:last-of-type{ border-bottom:none; }
+  .modal-actions{ display:flex; gap:10px; margin-top:16px; }
+  .btn{
+    flex:1; border:none; border-radius:12px; padding:11px;
+    font-family:'Noto Sans SC', sans-serif; font-size:12.5px; font-weight:500;
+    cursor:pointer; text-align:center;
+  }
+  .btn.primary{ background:linear-gradient(90deg, var(--gold), var(--gold-soft)); color:#1a1206; font-weight:700; }
+  .btn.ghost{ background:rgba(255,255,255,.06); color:var(--card); }
+  .btn.danger{ background:rgba(178,21,34,.25); color:#ff8b90; }
+
+  /* ---------- logged out overlay ---------- */
+  .logout-overlay{
+    position:absolute; inset:0; z-index:60;
+    background:linear-gradient(180deg,#0e0e11,#050506);
+    display:none;
+    flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:30px; border-radius:24px; gap:10px;
+  }
+  .logout-overlay.open{ display:flex; }
+  .logout-overlay svg{ width:34px; height:34px; color:var(--gold); margin-bottom:6px; }
+  .logout-overlay h3{ font-size:15px; color:var(--card); }
+  .logout-overlay p{ font-size:11px; color:var(--muted); margin-top:4px; margin-bottom:18px; }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:absolute; bottom:78px; left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:rgba(20,20,22,.95);
+    border:1px solid rgba(212,175,55,.35);
+    color:var(--card);
+    font-size:11.5px;
+    padding:10px 16px;
+    border-radius:30px;
+    z-index:70;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    white-space:nowrap;
+    box-shadow:0 10px 24px rgba(0,0,0,.4);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- embassy card (EN view) ---------- */
+  .embassy-card{
+    background:rgba(94,234,212,.06);
+    border:1px solid rgba(94,234,212,.25);
+    border-radius:14px;
+    padding:14px;
+    margin-top:6px;
+  }
+  .embassy-card h4{
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--holo); margin-bottom:8px;
+  }
+  .embassy-line{
+    display:flex; justify-content:space-between; gap:10px;
+    font-size:11.5px; padding:6px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .embassy-line:last-child{ border-bottom:none; }
+  .embassy-line .ek{ color:var(--muted); }
+  .embassy-line .ev{ color:var(--card); text-align:right; font-family:'Rajdhani',sans-serif; font-weight:600; }
+  .embassy-note{
+    font-size:9.5px; color:rgba(255,255,255,.3); margin-top:10px; line-height:1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen">
+
+    <div class="topbar">
+      <div class="brand">
+        <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l3.09 6.26L22 8.27l-5 4.87 1.18 6.86L12 16.9l-6.18 3.1L7 13.14 2 8.27l6.91-1.01z"/></svg>
+        党员通 · 数字证件
+      </div>
+      <div class="status">● 已认证</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== VIEW 1: ID CARD ===== -->
+      <div class="view active" id="view-card">
+        <div class="section-title">身份卡</div>
+
+        <div class="id-card">
+          <div class="holo-sweep"></div>
+
+          <div class="card-head">
+            <svg class="emblem" viewBox="0 0 24 24" fill="currentColor" style="color:var(--gold);">
+              <path d="M12 1l3.09 6.26L22 8.27l-5 4.87 1.18 6.86L12 16.9l-6.18 3.1L7 13.14 2 8.27l6.91-1.01z"/>
+            </svg>
+            <div>
+              <h1 id="cardTitle" data-zh="中国共产党党员证" data-en="CCP Member Credential">中国共产党党员证</h1>
+              <p>Party Member Credential · 电影道具</p>
+            </div>
+            <div class="lang-toggle" id="langToggle" role="button" aria-label="切换语言 / Switch language">
+              <span class="on" id="langZh">中</span><span id="langEn">EN</span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="photo-wrap" id="photoWrap">
+              <img id="memberPhoto" src="image.jpg" alt="党员照片" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg,#2a2a2c,#161617)';">
+              <div class="photo-edit-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+              <div class="holo-tag" data-zh="全息认证" data-en="HOLO VERIFIED">全息认证</div>
+            </div>
+            <div class="fields">
+              <div class="field"><span class="k" data-zh="姓名" data-en="Name">姓名</span><span class="v" id="fldName" data-zh="陈志强" data-en="CHEN Zhiqiang">陈志强</span></div>
+              <div class="field"><span class="k" data-zh="性别" data-en="Sex">性别</span><span class="v" data-zh="男" data-en="Male">男</span></div>
+              <div class="field"><span class="k" data-zh="年龄" data-en="Age">年龄</span><span class="v mono">20</span></div>
+              <div class="field"><span class="k" data-zh="民族" data-en="Ethnicity">民族</span><span class="v" data-zh="汉族" data-en="Han">汉族</span></div>
+              <div class="field"><span class="k" data-zh="出生日期" data-en="Date of Birth">出生日期</span><span class="v mono">2006.03.14</span></div>
+              <div class="field"><span class="k" data-zh="所属支部" data-en="Branch">所属支部</span><span class="v" id="fldBranch" data-zh="沿江街道第三支部" data-en="Yanjiang St. Branch No.3">沿江街道第三支部</span></div>
+              <div class="field"><span class="k" data-zh="入党时间" data-en="Joined">入党时间</span><span class="v mono">2024.07.01</span></div>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <div class="id-no">
+              <span data-zh="党员编号 MEMBER NO." data-en="MEMBER NO. 党员编号">党员编号 MEMBER NO.</span>
+              CCP-2024-0088721
+            </div>
+            <div class="qr"></div>
+          </div>
+
+          <div class="motto" data-zh="为 人 民 服 务" data-en="SERVE THE PEOPLE">为 人 民 服 务</div>
+        </div>
+
+        <div class="section-title">证件状态</div>
+        <button class="row clickable" onclick="showToast('全息校验通过 · 证件为电影道具')">
+          <div>
+            <div class="rk">全息校验</div>
+            <div class="rd">扫描验证证件真伪</div>
+          </div>
+          <span class="pill">正常</span>
+        </button>
+        <button class="row clickable" onclick="showToast('证件长期有效 · 下次复核 2027.07')">
+          <div>
+            <div class="rk">证件有效期</div>
+            <div class="rd">长期有效 · 年度复核</div>
+          </div>
+          <span class="pill gold">已复核</span>
+        </button>
+      </div>
+
+      <!-- ===== VIEW 2: 党费 ===== -->
+      <div class="view" id="view-dues">
+        <div class="section-title">党费缴纳记录</div>
+        <button class="row clickable" onclick="showToast('2026年6月 · 已通过自动代扣缴纳')">
+          <div><div class="rk">2026年6月</div><div class="rd">工资基数 · 自动代扣</div></div>
+          <span class="rv">¥ 25.00</span>
+        </button>
+        <button class="row clickable" onclick="showToast('2026年5月 · 已通过自动代扣缴纳')">
+          <div><div class="rk">2026年5月</div><div class="rd">工资基数 · 自动代扣</div></div>
+          <span class="rv">¥ 25.00</span>
+        </button>
+        <button class="row clickable" onclick="showToast('2026年4月 · 已通过自动代扣缴纳')">
+          <div><div class="rk">2026年4月</div><div class="rd">工资基数 · 自动代扣</div></div>
+          <span class="rv">¥ 25.00</span>
+        </button>
+        <div class="section-title">年度缴纳进度</div>
+        <div class="row" style="display:block;">
+          <div class="rk">已缴 6 / 12 个月</div>
+          <div class="progress-outer"><div class="progress-inner" style="width:50%;"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== VIEW 3: 活动 ===== -->
+      <div class="view" id="view-activity">
+        <div class="section-title">组织活动记录</div>
+        <button class="row clickable" onclick="showToast('支部季度学习会 · 出席确认已记录')">
+          <div><div class="rk">支部季度学习会</div><div class="rd">2026.06.20 · 沿江街道活动中心</div></div>
+          <span class="pill">已出席</span>
+        </button>
+        <button class="row clickable" onclick="showToast('主题党日活动 · 出席确认已记录')">
+          <div><div class="rk">主题党日活动</div><div class="rd">2026.05.15 · 线上参与</div></div>
+          <span class="pill">已出席</span>
+        </button>
+        <button class="row clickable" onclick="showToast('志愿服务 · 已计入年度工时')">
+          <div><div class="rk">志愿服务 · 社区帮扶</div><div class="rd">2026.04.02 · 累计 4 小时</div></div>
+          <span class="pill gold">已完成</span>
+        </button>
+      </div>
+
+      <!-- ===== VIEW 4: 我的 ===== -->
+      <div class="view" id="view-me">
+        <div class="section-title">我的</div>
+        <button class="row clickable" onclick="openEditProfile()">
+          <div><div class="rk">编辑资料</div><div class="rd">姓名 · 照片 · 联系方式</div></div>
+          <span class="pill">›</span>
+        </button>
+        <button class="row clickable" onclick="openHoloSettings()">
+          <div><div class="rk">证件全息设置</div><div class="rd">调整验证动画与安全等级</div></div>
+          <span class="pill">›</span>
+        </button>
+        <button class="row clickable" onclick="openNotifSettings()">
+          <div><div class="rk">通知设置</div><div class="rd">活动提醒 · 缴费提醒</div></div>
+          <span class="pill">›</span>
+        </button>
+        <button class="row clickable" onclick="confirmLogout()">
+          <div><div class="rk">退出登录</div><div class="rd">安全退出当前账户</div></div>
+          <span class="pill">›</span>
+        </button>
+      </div>
+
+      <!-- ===== VIEW 5: EN ===== -->
+      <div class="view" id="view-en">
+        <div class="section-title">English Translation</div>
+
+        <div class="row" style="display:block;">
+          <div class="rk" style="margin-bottom:8px;">CCP Member Credential — Translated Copy</div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Name</span><span class="v">CHEN Zhiqiang (陈志强)</span></div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Sex</span><span class="v">Male</span></div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Age</span><span class="v mono">20</span></div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Ethnicity</span><span class="v">Han</span></div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Date of Birth</span><span class="v mono">14 Mar 2006</span></div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Branch</span><span class="v">Yanjiang St. Branch No.3</span></div>
+          <div class="field" style="margin-bottom:4px;"><span class="k">Joined Party</span><span class="v mono">01 Jul 2024</span></div>
+          <div class="field"><span class="k">Member No.</span><span class="v mono">CCP-2024-0088721</span></div>
+        </div>
+
+        <div class="section-title">Consular Contact (Fictional)</div>
+        <div class="embassy-card">
+          <h4>Embassy of the People's Republic of China</h4>
+          <div class="embassy-line"><span class="ek">Consular hotline</span><span class="ev">+86 10 5566 0192</span></div>
+          <div class="embassy-line"><span class="ek">Emergency (24h)</span><span class="ev">+86 10 5566 0199</span></div>
+          <div class="embassy-line"><span class="ek">Email</span><span class="ev">consular@fictional-embassy.gov.cn</span></div>
+          <div class="embassy-line"><span class="ek">Address</span><span class="ev">19 Jianguomenwai Ave (Set), Beijing</span></div>
+          <div class="embassy-note">Contact details are invented for this production and do not connect to any real embassy, consulate, or government line. Do not dial.</div>
+        </div>
+
+        <button class="row clickable" style="margin-top:10px;" onclick="showToast('Calling prop hotline… (fictional — no real call placed)')">
+          <div><div class="rk">Call consular hotline</div><div class="rd">Prop action only</div></div>
+          <span class="pill">›</span>
+        </button>
+        <button class="row clickable" onclick="showToast('Draft email opened to consular@fictional-embassy.gov.cn (fictional)')">
+          <div><div class="rk">Email consular office</div><div class="rd">Prop action only</div></div>
+          <span class="pill">›</span>
+        </button>
+      </div>
+
+    </div>
+
+    <div class="navbar">
+      <button class="navbtn active" data-view="view-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.7"/><path d="M5 16c.7-1.6 2-2.4 3.5-2.4S11.3 14.4 12 16"/><path d="M14.5 9h4M14.5 12h4"/></svg>
+        身份卡
+      </button>
+      <button class="navbtn" data-view="view-dues">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/><circle cx="7" cy="14" r="1"/></svg>
+        党费
+      </button>
+      <button class="navbtn" data-view="view-activity">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/></svg>
+        活动
+      </button>
+      <button class="navbtn" data-view="view-me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>
+        我的
+      </button>
+      <button class="navbtn" data-view="view-en">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9s1.2-6.4 3.6-9z"/></svg>
+        EN
+      </button>
+    </div>
+
+    <div class="tiny-note">虚构影视道具证件 · 与现实证件无关 · FICTIONAL MOVIE PROP</div>
+
+    <!-- toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- generic modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-sheet" id="modalSheet"></div>
+    </div>
+
+    <!-- logout overlay -->
+    <div class="logout-overlay" id="logoutOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1l3.09 6.26L22 8.27l-5 4.87 1.18 6.86L12 16.9l-6.18 3.1L7 13.14 2 8.27l6.91-1.01z"/></svg>
+      <h3>已安全退出</h3>
+      <p>You have been logged out of 党员通</p>
+      <button class="btn primary" style="max-width:180px;" onclick="reLogin()">重新登录 · Log back in</button>
+    </div>
+
+    <input type="file" id="photoInput" accept="image/*" style="display:none;">
+  </div>
+</div>
+
+<script>
+  /* ---------- nav switching ---------- */
+  document.querySelectorAll('.navbtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.view).classList.add('active');
+    });
+  });
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> t.classList.remove('show'), 2400);
+  }
+
+  /* ---------- modal system ---------- */
+  const overlay = document.getElementById('modalOverlay');
+  const sheet = document.getElementById('modalSheet');
+  function openModal(html){
+    sheet.innerHTML = html;
+    overlay.classList.add('open');
+  }
+  function closeModal(){ overlay.classList.remove('open'); }
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+
+  /* ---------- language toggle on ID card ---------- */
+  let cardLang = 'zh';
+  document.getElementById('langToggle').addEventListener('click', ()=>{
+    cardLang = cardLang === 'zh' ? 'en' : 'zh';
+    document.getElementById('langZh').classList.toggle('on', cardLang==='zh');
+    document.getElementById('langEn').classList.toggle('on', cardLang==='en');
+    document.querySelectorAll('#view-card [data-zh]').forEach(el=>{
+      el.textContent = cardLang === 'zh' ? el.dataset.zh : el.dataset.en;
+    });
+    showToast(cardLang === 'zh' ? '已切换为中文' : 'Switched to English');
+  });
+
+  /* ---------- photo upload ---------- */
+  const photoInput = document.getElementById('photoInput');
+  document.getElementById('photoWrap').addEventListener('click', ()=> photoInput.click());
+  photoInput.addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    const img = document.getElementById('memberPhoto');
+    img.src = url;
+    img.style.display = 'block';
+    document.getElementById('photoWrap').style.background = 'transparent';
+    showToast('照片已更新 · Photo updated');
+  });
+
+  /* ---------- edit profile modal ---------- */
+  function openEditProfile(){
+    openModal(`
+      <h3>编辑资料</h3>
+      <div class="sub">Edit Profile · 修改后立即更新到身份卡</div>
+      <label>姓名 · Name</label>
+      <input type="text" id="inpName" value="陈志强">
+      <label>所属支部 · Branch</label>
+      <input type="text" id="inpBranch" value="沿江街道第三支部">
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn primary" onclick="saveProfile()">保存</button>
+      </div>
+    `);
+  }
+  function saveProfile(){
+    const name = document.getElementById('inpName').value.trim() || '陈志强';
+    const branch = document.getElementById('inpBranch').value.trim() || '沿江街道第三支部';
+    const nameEl = document.getElementById('fldName');
+    const branchEl = document.getElementById('fldBranch');
+    nameEl.dataset.zh = name;
+    branchEl.dataset.zh = branch;
+    if(cardLang === 'zh'){ nameEl.textContent = name; branchEl.textContent = branch; }
+    closeModal();
+    showToast('资料已保存 · Profile saved');
+  }
+
+  /* ---------- hologram / security settings modal ---------- */
+  function openHoloSettings(){
+    openModal(`
+      <h3>证件全息设置</h3>
+      <div class="sub">Holographic Security Settings</div>
+      <label>安全等级 · Security Level</label>
+      <select id="selLevel">
+        <option value="1">一级 · 标准全息</option>
+        <option value="2" selected>二级 · 增强全息</option>
+        <option value="3">三级 · 最高安全等级</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn primary" onclick="applyHoloLevel()">应用</button>
+      </div>
+    `);
+  }
+  function applyHoloLevel(){
+    const level = document.getElementById('selLevel').value;
+    const sweep = document.querySelector('.holo-sweep');
+    const speeds = {1:'7s', 2:'4.5s', 3:'2.4s'};
+    sweep.style.animationDuration = speeds[level];
+    closeModal();
+    showToast('全息安全等级已更新 · Level ' + level + ' applied');
+  }
+
+  /* ---------- notification settings modal ---------- */
+  let notifState = { activity:true, dues:false };
+  function openNotifSettings(){
+    openModal(`
+      <h3>通知设置</h3>
+      <div class="sub">Notification Preferences</div>
+      <div class="modal-row">
+        <div><div class="rk" style="font-size:12.5px;">活动提醒</div><div class="rd">Activity reminders</div></div>
+        <button class="switch ${notifState.activity?'on':''}" id="swActivity" onclick="toggleNotif('activity')"></button>
+      </div>
+      <div class="modal-row">
+        <div><div class="rk" style="font-size:12.5px;">缴费提醒</div><div class="rd">Dues payment reminders</div></div>
+        <button class="switch ${notifState.dues?'on':''}" id="swDues" onclick="toggleNotif('dues')"></button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" onclick="closeModal()">完成</button>
+      </div>
+    `);
+  }
+  function toggleNotif(key){
+    notifState[key] = !notifState[key];
+    document.getElementById(key === 'activity' ? 'swActivity' : 'swDues').classList.toggle('on', notifState[key]);
+    showToast((key === 'activity' ? '活动提醒 ' : '缴费提醒 ') + (notifState[key] ? '已开启' : '已关闭'));
+  }
+
+  /* ---------- logout flow ---------- */
+  function confirmLogout(){
+    openModal(`
+      <h3>退出登录</h3>
+      <div class="sub">Log out of 党员通? Sign out of Party Connect?</div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">取消</button>
+        <button class="btn danger" onclick="doLogout()">确认退出</button>
+      </div>
+    `);
+  }
+  function doLogout(){
+    closeModal();
+    document.getElementById('logoutOverlay').classList.add('open');
+  }
+  function reLogin(){
+    document.getElementById('logoutOverlay').classList.remove('open');
+    showToast('已重新登录 · Welcome back');
+  }
+</script>
+
+</body>
+</html>
